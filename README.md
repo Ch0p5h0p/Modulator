@@ -8,6 +8,7 @@ An audio and music experiment library for Rust
 - [ ] [Sequencing](#sequencing) (NEXT)
 - [ ] [Effects](#effects)
 - [ ] [Interactive](#interactive)
+- [ ] [Input](#input)
 
 ### Synthesis
 Oscillators, oscillator mixing, that sort of stuff
@@ -49,3 +50,6 @@ EQ, compression, distortion, reverb, etc
 
 ### Interactive
 Things for TUI, interactive controls, and more
+
+### Input
+Audio and midi input to work with things like microphones, electric instruments, and midi keyboards
