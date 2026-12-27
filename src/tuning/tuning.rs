@@ -29,8 +29,6 @@ impl Tuning {
             pitch_names: HashMap::new(),
         }
     }
-    // pure will be implemented once I implement adaptive tuning
-    // pub fn pure() -> Self {}
 
     pub fn custom(f: impl Fn(i32) -> f64 + Send + Sync + 'static) -> Self {
         Self {
@@ -59,13 +57,13 @@ impl Tuning {
     }
 }
 
-pub struct TunedSynth<'a> {
-    tuning: &'a Tuning,
+pub struct Tuner<'a> {
+    tuning: &'a mut Tuning,
     synth: &'a mut Oscillator,
 }
 
-impl<'a> TunedSynth<'a> {
-    pub fn new(tuning: &'a Tuning, synth: &'a mut Oscillator) -> Self {
+impl<'a> Tuner<'a> {
+    pub fn new(tuning: &'a mut Tuning, synth: &'a mut Oscillator) -> Self {
         Self {
             tuning,
             synth,
@@ -80,5 +78,41 @@ impl<'a> TunedSynth<'a> {
     pub fn named_pitch(&mut self, name: &str) -> f64 {
         self.synth.set_freq(self.tuning.named_pitch(name));
         self.synth.sample()
+    }
+}
+
+pub struct MultiTuner<'a> {
+    tuning: &'a mut Tuning,
+    synths: Vec<&'a mut Oscillator>,
+}
+
+impl<'a> MultiTuner<'a> {
+    pub fn new(tuning: &'a mut Tuning, synths: Vec<&'a mut Oscillator>) -> Self {
+        Self {
+            tuning,
+            synths,
+        }
+    }
+
+    pub fn pitches(&mut self, mut pitches: Vec<i32>) -> f64 {
+        let mut sample = 0.0;
+        for (i, p) in pitches.iter_mut().enumerate() {
+            sample += self.synths.get_mut(i).expect(&format!("synth {i} doesn't exist")).set_freq(self.tuning.pitch(*p)).sample();
+        }
+
+        sample
+    }
+
+    pub fn named_pitches(&mut self, mut names: Vec<&str>) -> f64 {
+        let mut sample = 0.0;
+        for (i, p) in names.iter_mut().enumerate() {
+            sample += self.synths.get_mut(i).expect(&format!("synth {i} doesn't exist")).set_freq(self.tuning.named_pitch(*p)).sample();
+        }
+
+        sample
+    }
+
+    pub fn tuning(&mut self) -> &mut Tuning {
+        self.tuning
     }
 }
